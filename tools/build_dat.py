@@ -63,7 +63,8 @@ def encode_exemplar(text, where):
     for n, line in enumerate(lines[1:], start=2):
         if line.startswith("ParentCohort"):
             # Text order is Group, Instance, Type; the binary header stores Type, Group, Instance.
-            # (SimCity 4.exe 1.1.641, text exemplar writer 0x0067C590.)
+            # (SimCity 4.exe 1.1.641: text exemplar reader 0x0067DFD0 stores the three values
+            # in key+4, key+8, key+0; writer 0x0067C590 prints them in the same order.)
             values = [parse_int(x) for x in re.findall(r"0x[0-9A-Fa-f]+", line)]
             if len(values) != 3:
                 raise BuildError(f"{where}:{n}: ParentCohort needs 3 values")

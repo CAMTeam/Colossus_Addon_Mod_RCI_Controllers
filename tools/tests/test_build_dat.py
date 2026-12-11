@@ -23,12 +23,17 @@ def header(binary):
 
 class ParentCohortTests(unittest.TestCase):
     def test_text_order_is_group_instance_type(self):
-        # Text exemplars write the parent cohort as {Group, Instance, Type}; the binary header stores Type, Group,
-        # Instance (SimCity 4.exe 1.1.641, text writer 0x0067C590: sprintf "%s=Key:{0x%08x,0x%08x,0x%08x}" with
-        # key+4, key+8, key+0 of a cGZPersistResourceKey {type, group, instance}).
+        # Text exemplars list the parent cohort as {Group, Instance, Type}; the binary header stores Type, Group,
+        # Instance. SimCity 4.exe 1.1.641: the text reader 0x0067DFD0 stores the values after "Key:{" in key+4,
+        # key+8, key+0 of a cGZPersistResourceKey {type, group, instance}; the writer 0x0067C590 prints
+        # "%s=Key:{0x%08x,0x%08x,0x%08x}" with key+4, key+8, key+0.
         group, instance, cohort_type = 0x11111111, 0x22222222, 0x05342861
         binary = build_dat.encode_exemplar(EXEMPLAR % (group, instance, cohort_type), "test")
         self.assertEqual(header(binary), (b"EQZB1###", cohort_type, group, instance, 1))
+
+    def test_spaces_and_lower_case_hex(self):
+        text = EXEMPLAR.replace("{0x%08X,0x%08X,0x%08X}", "{ 0x%08x , 0x%08x , 0x%08x }") % (0xAA, 0xBB, 0xCC)
+        self.assertEqual(header(build_dat.encode_exemplar(text, "test"))[1:4], (0xCC, 0xAA, 0xBB))
 
     def test_no_parent_stays_zero(self):
         binary = build_dat.encode_exemplar(EXEMPLAR % (0, 0, 0), "test")
