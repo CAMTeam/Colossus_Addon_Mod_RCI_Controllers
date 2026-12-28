@@ -79,6 +79,8 @@ PropCount=0x00000009
 
 Each property line follows the pattern `0xPROPERTYID:{"Name"}=Type:Reps:{values}`, where `Reps` is `0` for a single value and the number of values for a list.
 
+`ParentCohort` lists the parent cohort in the order **Group, Instance, Type**, unlike the `.TGI` files (Type, Group, Instance) and the binary exemplar header (Type, Group, Instance). The build script converts the order. All the exemplars in this repository have no parent cohort (`0x00000000` three times).
+
 - Property names come from [New_Properties.xml-patches](https://github.com/UlisseWolf/New_Properties.xml-patches).
 - All values are written losslessly: converting a text file back to binary gives exactly the original entry, byte for byte.
 
@@ -114,6 +116,8 @@ python tools/build_dat.py "CAM_SPAM Controller" -o "out/CAM_SPAM Controller.dat"
 ```
 
 By default the output goes to `build/<Folder>/a_CAM/0 CAM Controller/<Folder>.dat` (for example `build/CAM_Controller/a_CAM/0 CAM Controller/CAM_Controller.dat`), the same layout as the release archives, so the `a_CAM` folder can be copied straight into the Plugins folder.
+
+The tests of the script run with `python tools/tests/test_build_dat.py`.
 
 The script checks every file while building: a malformed line, a wrong `PropCount`, a value count that does not match `Reps` or a duplicate TGI stops the build with the file name and line number. Packages built from the unmodified sources contain exactly the same entries as the released `.dat` files.
 
